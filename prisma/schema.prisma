@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Category {
+  AIRDROP
+  RETRO_TESTNET
+  GAME
+}
+
+enum RewardType {
+  CONFIRMED
+  POTENTIAL
+  ESTIMATED
+}
+
+enum CostType {
+  FREE
+  GAS_ONLY
+  PAID
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum ProjectStatus {
+  UPCOMING
+  ACTIVE
+  CLAIMABLE
+  ENDED
+}
+
+model Project {
+  id          String        @id @default(cuid())
+  slug        String        @unique
+  name        String
+  logoUrl     String?
+  category    Category      @default(AIRDROP)
+  networks    String[]
+  rewardType  RewardType    @default(POTENTIAL)
+  rewardNote  String?
+  costType    CostType      @default(FREE)
+  difficulty  Difficulty    @default(EASY)
+  status      ProjectStatus @default(ACTIVE)
+  shortDesc   String
+  description String
+  backers     String[]
+  websiteUrl  String?
+  telegramUrl String?
+  xUrl        String?
+  referralUrl String?
+  isHot       Boolean       @default(false)
+  isFeatured  Boolean       @default(false)
+  published   Boolean       @default(true)
+
+  steps Step[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, category])
+  @@index([isHot])
+  @@index([published, createdAt])
+}
+
+model Step {
+  id          String  @id @default(cuid())
+  projectId   String
+  project     Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  order       Int
+  title       String
+  description String?
+  link        String?
+
+  @@index([projectId, order])
+}
+
+model NewsArticle {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  excerpt     String
+  content     String
+  coverUrl    String?
+  published   Boolean  @default(true)
+  publishedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([published, publishedAt])
+}

@@ -1,0 +1,40 @@
+import type { Metadata } from 'next';
+import './globals.css';
+import { Nav } from '@/components/Nav';
+
+export const metadata: Metadata = {
+  title: 'Fakultas Crypto — Direktori Airdrop & Garapan',
+  description:
+    'Kurasi airdrop, testnet, dan Web3 games lengkap dengan panduan langkah demi langkah, estimasi reward, status biaya, dan jaringan. DYOR.',
+  applicationName: 'Fakultas Crypto',
+  keywords: ['airdrop', 'crypto', 'testnet', 'web3 games', 'garapan', 'retroactive', 'DYOR'],
+  openGraph: {
+    title: 'Fakultas Crypto — Direktori Airdrop & Garapan',
+    description:
+      'Kurasi airdrop, testnet, dan Web3 games lengkap dengan panduan langkah demi langkah.',
+    type: 'website',
+    siteName: 'Fakultas Crypto',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Fakultas Crypto — Direktori Airdrop & Garapan',
+    description: 'Kurasi airdrop & garapan dengan panduan langkah demi langkah. DYOR.',
+  },
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="id" className="dark">
+      <body className="min-h-screen bg-[#0a0a12] text-zinc-100 font-sans antialiased">
+        <Nav />
+        <main className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-6">{children}</main>
+        <footer className="border-t border-zinc-900 mt-12">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] font-mono text-zinc-500">
+            <span>FAKULTAS CRYPTO • DIREKTORI GARAPAN • DYOR</span>
+            <span>NEXT.JS • PRISMA • POSTGRES</span>
+          </div>
+        </footer>
+      </body>
+    </html>
+  );
+}
