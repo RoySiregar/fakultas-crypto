@@ -36,6 +36,7 @@ fakultas-crypto/
 ├─ src/
 │  ├─ app/
 │  │  ├─ layout.tsx, page.tsx, globals.css
+│  │  ├─ robots.ts, sitemap.ts, opengraph-image.tsx
 │  │  ├─ admin/            # login + dashboard CRUD (Fase 2)
 │  │  ├─ garapan/[slug]/page.tsx      # detail + checklist
 │  │  └─ berita/ (page.tsx, [slug]/page.tsx)
@@ -118,6 +119,14 @@ npm run dev:lan           # http://<IP-LAN>:3300
 - **`noindex /admin`**: metadata `robots` + header `X-Robots-Tag` + `robots.txt` disallow.
 - **Security headers**: `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Strict-Transport-Security`.
 - Wajib **HTTPS** (cookie `Secure`), `ADMIN_PASSWORD` kuat, `AUTH_SECRET` rahasia (jangan commit `.env`).
+
+## SEO & Sharing
+
+- **Metadata per halaman**: title/description, canonical, Open Graph, Twitter card (`summary_large_image`).
+- **OG image dinamis** (`next/og`): `/opengraph-image`, `/garapan/[slug]/opengraph-image`, `/berita/[slug]/opengraph-image` (fallback generik bila DB tidak tersedia).
+- **`sitemap.xml`** dinamis dari DB (fallback statis bila DB down); **`robots.txt`** menunjuk sitemap.
+- **JSON-LD**: `NewsArticle` (berita) dan `WebPage` + `BreadcrumbList` (garapan).
+- Set `NEXT_PUBLIC_SITE_URL` ke domain live — dipakai untuk `metadataBase`, canonical, OG URL, dan sitemap.
 
 ## Deploy (Vercel + Neon)
 

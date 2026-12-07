@@ -1,8 +1,11 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
+import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { Checklist } from '@/components/Checklist';
 import { Disclaimer } from '@/components/Disclaimer';
+import { absoluteUrl, siteBase } from '@/lib/seo';
 import {
   CATEGORY_LABEL,
   CATEGORY_PILL,
@@ -15,18 +18,74 @@ import {
 
 export const dynamic = 'force-dynamic';
 
+const getProject = cache(async (slug: string) =>
+  prisma.project.findUnique({
+    where: { slug },
+    include: { steps: { orderBy: { order: 'asc' } } },
+  })
+);
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const project = await getProject(slug);
+  if (!project || !project.published) return { title: 'Garapan tidak ditemukan' };
+
+  return {
+    title: project.name,
+    description: project.shortDesc,
+    alternates: { canonical: `/garapan/${project.slug}` },
+    openGraph: {
+      type: 'article',
+      title: project.name,
+      description: project.shortDesc,
+      url: absoluteUrl(`/garapan/${project.slug}`),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: project.name,
+      description: project.shortDesc,
+    },
+  };
+}
+
 export default async function ProjectPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = await prisma.project.findUnique({
-    where: { slug },
-    include: { steps: { orderBy: { order: 'asc' } } },
-  });
+  const project = await getProject(slug);
 
   if (!project || !project.published) notFound();
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        name: project.name,
+        description: project.shortDesc,
+        url: absoluteUrl(`/garapan/${project.slug}`),
+        isPartOf: { '@type': 'WebSite', name: 'Fakultas Crypto', url: siteBase() },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: siteBase() },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: project.name,
+            item: absoluteUrl(`/garapan/${project.slug}`),
+          },
+        ],
+      },
+    ],
+  };
 
   const status = STATUS_META[project.status] ?? STATUS_META.ACTIVE;
   const reward = REWARD_META[project.rewardType] ?? REWARD_META.POTENTIAL;
@@ -42,6 +101,10 @@ export default async function ProjectPage({
 
   return (
     <article className="space-y-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <Link href="/" className="text-sm text-violet-300 hover:text-violet-200">
         ← Semua garapan
       </Link>

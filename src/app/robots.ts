@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { siteBase } from '@/lib/seo';
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -9,5 +10,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/admin', '/admin/', '/api/'],
       },
     ],
+    sitemap: `${siteBase()}/sitemap.xml`,
   };
 }

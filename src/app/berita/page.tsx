@@ -1,9 +1,28 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { formatDate } from '@/lib/format';
 import { Disclaimer } from '@/components/Disclaimer';
+import { siteBase } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'Berita & Update Crypto',
+  description: 'Snapshot, jadwal TGE, listing bursa, dan tren narasi kripto.',
+  alternates: { canonical: '/berita' },
+  openGraph: {
+    title: 'Berita & Update Crypto',
+    description: 'Snapshot, jadwal TGE, listing bursa, dan tren narasi kripto.',
+    url: `${siteBase()}/berita`,
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Berita & Update Crypto',
+    description: 'Snapshot, jadwal TGE, listing bursa, dan tren narasi kripto.',
+  },
+};
 
 export default async function NewsListPage() {
   const news = await prisma.newsArticle.findMany({

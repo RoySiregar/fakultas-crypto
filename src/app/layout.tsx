@@ -2,19 +2,27 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import './globals.css';
 import { Nav } from '@/components/Nav';
+import { siteBase } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: 'Fakultas Crypto — Direktori Airdrop & Garapan',
+  metadataBase: new URL(siteBase()),
+  title: {
+    default: 'Fakultas Crypto — Direktori Airdrop & Garapan',
+    template: '%s · Fakultas Crypto',
+  },
   description:
     'Kurasi airdrop, testnet, dan Web3 games lengkap dengan panduan langkah demi langkah, estimasi reward, status biaya, dan jaringan. DYOR.',
   applicationName: 'Fakultas Crypto',
   keywords: ['airdrop', 'crypto', 'testnet', 'web3 games', 'garapan', 'retroactive', 'DYOR'],
+  authors: [{ name: 'Fakultas Crypto' }],
   openGraph: {
     title: 'Fakultas Crypto — Direktori Airdrop & Garapan',
     description:
       'Kurasi airdrop, testnet, dan Web3 games lengkap dengan panduan langkah demi langkah.',
     type: 'website',
     siteName: 'Fakultas Crypto',
+    url: siteBase(),
+    locale: 'id_ID',
   },
   twitter: {
     card: 'summary_large_image',
