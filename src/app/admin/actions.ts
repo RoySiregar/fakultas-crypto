@@ -2,6 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
+import { headers } from 'next/headers';
 import { prisma } from '@/lib/prisma';
 import {
   createSession,
@@ -10,6 +11,7 @@ import {
   verifyPassword,
 } from '@/lib/auth';
 import { uniqueNewsSlug, uniqueProjectSlug } from '@/lib/slug';
+import { checkRateLimit, resetRateLimit } from '@/lib/rate-limit';
 
 const CATEGORIES = ['AIRDROP', 'RETRO_TESTNET', 'GAME'] as const;
 const REWARDS = ['CONFIRMED', 'POTENTIAL', 'ESTIMATED'] as const;
@@ -53,8 +55,24 @@ function parseSteps(value: string) {
 }
 
 export async function login(formData: FormData) {
+  // Catatan: `x-forwarded-for` bisa dipalsukan bila tidak di belakang trusted proxy.
+  // Di Vercel/Cloudflare header ini diisi platform; di self-host set via reverse proxy.
+  const h = await headers();
+  const forwarded = h.get('x-forwarded-for');
+  const ip =
+    forwarded?.split(',')[0]?.trim() ||
+    h.get('x-real-ip') ||
+    h.get('cf-connecting-ip') ||
+    'local';
+
+  const key = `admin-login:${ip}`;
+  const limit = checkRateLimit(key, 5, 60_000);
+  if (!limit.allowed) redirect('/admin/login?error=rate');
+
   const password = str(formData, 'password');
   if (!verifyPassword(password)) redirect('/admin/login?error=1');
+
+  resetRateLimit(key);
   await createSession();
   redirect('/admin');
 }

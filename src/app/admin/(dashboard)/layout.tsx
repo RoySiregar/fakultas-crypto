@@ -2,6 +2,10 @@ import Link from 'next/link';
 import { requireAdmin } from '@/lib/auth';
 import { logout } from '@/app/admin/actions';
 
+export const metadata = {
+  robots: { index: false, follow: false },
+};
+
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin();
 

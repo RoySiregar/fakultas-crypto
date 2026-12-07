@@ -111,6 +111,14 @@ npm run dev:lan           # http://<IP-LAN>:3300
 - Semua route `/admin/*` dilindungi (redirect ke login bila belum masuk).
 - Set `AUTH_SECRET` (string acak panjang) & `ADMIN_PASSWORD` (kuat) di `.env`.
 
+## Keamanan (produksi)
+
+- **Rate limit login**: 5 percobaan/menit per IP (`x-forwarded-for` / `x-real-ip` / `cf-connecting-ip`).
+  In-memory per instance — untuk multi-replica/serverless skala besar, ganti dengan Redis (Upstash).
+- **`noindex /admin`**: metadata `robots` + header `X-Robots-Tag` + `robots.txt` disallow.
+- **Security headers**: `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Strict-Transport-Security`.
+- Wajib **HTTPS** (cookie `Secure`), `ADMIN_PASSWORD` kuat, `AUTH_SECRET` rahasia (jangan commit `.env`).
+
 ## Deploy (Vercel + Neon)
 
 1. Import repo ke Vercel.
