@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import './globals.css';
 import { Nav } from '@/components/Nav';
 
@@ -31,7 +32,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <footer className="border-t border-zinc-900 mt-12">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] font-mono text-zinc-500">
             <span>FAKULTAS CRYPTO • DIREKTORI GARAPAN • DYOR</span>
-            <span>NEXT.JS • PRISMA • POSTGRES</span>
+            <span className="flex items-center gap-3">
+              <span>NEXT.JS • PRISMA • POSTGRES</span>
+              <Link href="/admin" className="text-zinc-600 hover:text-violet-300">Admin</Link>
+            </span>
           </div>
         </footer>
       </body>

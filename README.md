@@ -4,7 +4,7 @@ Direktori kurasi **airdrop / testnet / Web3 games** untuk crypto hunter Indonesi
 
 > **Status**
 > - ✅ **Fase 1 — Situs publik**: katalog + filter + pencarian, halaman detail (checklist interaktif), berita, ticker harga.
-> - 🚧 **Fase 2 — Admin CMS** (login password + signed cookie, CRUD project/steps/news) — berikutnya.
+> - ✅ **Fase 2 — Admin CMS**: login password + signed cookie, CRUD project/steps & berita, status/publish.
 
 ## Fitur (Fase 1)
 
@@ -31,40 +31,58 @@ Direktori kurasi **airdrop / testnet / Web3 games** untuk crypto hunter Indonesi
 fakultas-crypto/
 ├─ prisma/
 │  ├─ schema.prisma        # Project, Step, NewsArticle (+ enums)
-│  └─ seed.mjs             # contoh data (ganti via CMS)
+│  ├─ seed.mjs             # contoh data (ganti via CMS)
+│  └─ check.mjs            # cek koneksi + jumlah data
 ├─ src/
 │  ├─ app/
 │  │  ├─ layout.tsx, page.tsx, globals.css
+│  │  ├─ admin/            # login + dashboard CRUD (Fase 2)
 │  │  ├─ garapan/[slug]/page.tsx      # detail + checklist
 │  │  └─ berita/ (page.tsx, [slug]/page.tsx)
-│  ├─ components/          # Nav, ProjectCard, CategoryTabs, Checklist, PriceTicker, Disclaimer
-│  └─ lib/                 # prisma.ts, format.ts
+│  ├─ components/          # Nav, ProjectCard, CategoryTabs, Checklist, PriceTicker, Disclaimer, admin/*
+│  └─ lib/                 # prisma.ts, format.ts, auth.ts, slug.ts
 ├─ next.config.ts, tsconfig.json, eslint.config.mjs
 ├─ .env.example
 └─ README.md
 ```
 
-## Setup (lokal)
+## Setup (Neon)
 
-### 1) Database (PostgreSQL)
-Pakai **Neon** / **Supabase** (gratis) atau Postgres lokal. Salin connection string.
+> **Catatan jaringan:** jaringan kantor **memblokir** Neon (`*.neon.tech:5432` → timeout).
+> Jalankan `db push` / seed / `dev` di **jaringan Anda sendiri**.
 
-### 2) Environment
+### 1) Database (Neon)
+Di [neon.tech](https://neon.tech) buat project, lalu ambil **dua** connection string:
+- **Pooled** (host `...-pooler...`) → untuk aplikasi (`DATABASE_URL`); tambahkan `&pgbouncer=true`.
+- **Direct** (host tanpa `-pooler`) → untuk migrasi/`db push` (`DIRECT_URL`).
+
+### 2) Environment (`.env`)
 ```bash
-cp .env.example .env.local
-# isi DATABASE_URL (contoh Neon: ...?sslmode=require) dan NEXT_PUBLIC_SITE_URL
+cp .env.example .env
 ```
+Isi:
+```dotenv
+DATABASE_URL="postgresql://...@ep-xxx-pooler.../neondb?sslmode=require&pgbouncer=true"
+DIRECT_URL="postgresql://...@ep-xxx.../neondb?sslmode=require"
+AUTH_SECRET="..."          # string acak panjang
+ADMIN_PASSWORD="..."       # password admin kuat
+NEXT_PUBLIC_SITE_URL="http://localhost:3000"
+```
+> `.env` ada di `.gitignore` — jangan commit kredensial.
 
-### 3) Install & siapkan skema
+### 3) Install & siapkan skema (di jaringan sendiri)
 ```bash
-npm install            # juga menjalankan `prisma generate` (postinstall)
-npx prisma db push     # buat tabel sesuai schema (atau: npx prisma migrate dev)
-npm run db:seed        # isi contoh data
+npm install                # postinstall: prisma generate
+npm run db:generate       # opsional (hentikan dev server dulu jika EPERM)
+npm run db:setup          # prisma db push (DIRECT_URL) + seed
+npm run db:check          # cek koneksi + jumlah data
 ```
 
 ### 4) Jalankan
 ```bash
-npm run dev            # http://localhost:3000
+npm run dev               # http://localhost:3000
+# akses dari perangkat lain di LAN:
+npm run dev:lan           # http://<IP-LAN>:3300
 ```
 
 ## Scripts
@@ -72,28 +90,39 @@ npm run dev            # http://localhost:3000
 | Script | Fungsi |
 |---|---|
 | `npm run dev` | dev server |
+| `npm run dev:lan` / `start:lan` | akses dari LAN (port 3300) |
 | `npm run build` / `start` | production |
 | `npm run lint` | ESLint |
 | `npm run db:generate` | Prisma Client |
-| `npm run db:push` | sinkron schema → DB (cepat) |
+| `npm run db:push` | sinkron schema → DB via `DIRECT_URL` |
+| `npm run db:setup` | `db push` + seed (sekali) |
+| `npm run db:check` | cek koneksi + jumlah data |
 | `npm run db:migrate` | migration (produksi) |
 | `npm run db:seed` | seed contoh data |
 | `npm run db:studio` | Prisma Studio |
 
 > Halaman yang memakai DB ditandai `dynamic = 'force-dynamic'`, jadi `next build` **tidak** butuh koneksi DB.
 
+## Admin CMS (Fase 2)
+
+- URL login: **`/admin/login`** · dashboard: **`/admin`**
+- Autentikasi: password dari `ADMIN_PASSWORD` → **signed httpOnly cookie** (HMAC, `AUTH_SECRET`). Tanpa dependency tambahan.
+- **CRUD Project** (termasuk steps; satu baris = `Judul | Deskripsi | Link`), **CRUD News**, ubah **status / publish**.
+- Semua route `/admin/*` dilindungi (redirect ke login bila belum masuk).
+- Set `AUTH_SECRET` (string acak panjang) & `ADMIN_PASSWORD` (kuat) di `.env`.
+
 ## Deploy (Vercel + Neon)
 
 1. Import repo ke Vercel.
-2. Set env: `DATABASE_URL`, `NEXT_PUBLIC_SITE_URL`.
-3. Jalankan `prisma db push` / `prisma migrate deploy` ke DB produksi (sekali), seed opsional.
+2. Set env: `DATABASE_URL` (pooled + `pgbouncer=true`), `DIRECT_URL` (direct), `AUTH_SECRET`, `ADMIN_PASSWORD`, `NEXT_PUBLIC_SITE_URL`.
+3. Sekali: `npx prisma db push` (memakai `DIRECT_URL`) atau `npx prisma migrate deploy`; seed opsional (`npm run db:seed`).
+4. Deploy.
 
-## Roadmap (Fase 2 — Admin CMS)
+## Roadmap
 
-- **Login admin**: password + **signed httpOnly cookie** (jose), proteksi `/admin/*`.
-- **CRUD Project** (termasuk steps sebagai daftar berurutan), ubah **status/publish**, **CRUD Berita**.
-- Upload logo via **URL** dulu (tanpa storage), validasi input (Zod).
-- Lanjutan: sitemap/OG images, analytics, pencarian lanjutan.
+- Upload logo via **file storage** (saat ini cukup URL).
+- Sitemap/OG images, analytics, pencarian lanjutan.
+- Audit log / role tambahan.
 
 ## Disclaimer
 

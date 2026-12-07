@@ -1,0 +1,163 @@
+'use server';
+
+import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
+import { prisma } from '@/lib/prisma';
+import {
+  createSession,
+  destroySession,
+  requireAdmin,
+  verifyPassword,
+} from '@/lib/auth';
+import { uniqueNewsSlug, uniqueProjectSlug } from '@/lib/slug';
+
+const CATEGORIES = ['AIRDROP', 'RETRO_TESTNET', 'GAME'] as const;
+const REWARDS = ['CONFIRMED', 'POTENTIAL', 'ESTIMATED'] as const;
+const COSTS = ['FREE', 'GAS_ONLY', 'PAID'] as const;
+const DIFFICULTIES = ['EASY', 'MEDIUM', 'HARD'] as const;
+const STATUSES = ['UPCOMING', 'ACTIVE', 'CLAIMABLE', 'ENDED'] as const;
+
+function str(fd: FormData, key: string): string {
+  const v = fd.get(key);
+  return typeof v === 'string' ? v.trim() : '';
+}
+function bool(fd: FormData, key: string): boolean {
+  const v = fd.get(key);
+  return v === 'on' || v === 'true';
+}
+function csv(value: string): string[] {
+  return value.split(',').map((s) => s.trim()).filter(Boolean);
+}
+function pick<T extends readonly string[]>(
+  list: T,
+  value: FormDataEntryValue | null,
+  fallback: T[number]
+): T[number] {
+  const v = typeof value === 'string' ? value : '';
+  return (list as readonly string[]).includes(v) ? (v as T[number]) : fallback;
+}
+function parseSteps(value: string) {
+  return value
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((line, i) => {
+      const [title, description, link] = line.split('|').map((s) => (s ?? '').trim());
+      return {
+        order: i + 1,
+        title: title || `Step ${i + 1}`,
+        description: description || null,
+        link: link || null,
+      };
+    });
+}
+
+export async function login(formData: FormData) {
+  const password = str(formData, 'password');
+  if (!verifyPassword(password)) redirect('/admin/login?error=1');
+  await createSession();
+  redirect('/admin');
+}
+
+export async function logout() {
+  await destroySession();
+  redirect('/admin/login');
+}
+
+export async function saveProject(formData: FormData) {
+  await requireAdmin();
+  const id = str(formData, 'id');
+  const name = str(formData, 'name');
+  const shortDesc = str(formData, 'shortDesc');
+  const description = str(formData, 'description');
+
+  if (!name || !shortDesc || !description) {
+    redirect(id ? `/admin/projects/${id}?error=1` : '/admin/projects/new?error=1');
+  }
+
+  const slug = await uniqueProjectSlug(str(formData, 'slug') || name, id || undefined);
+
+  const data = {
+    name,
+    slug,
+    logoUrl: str(formData, 'logoUrl') || null,
+    category: pick(CATEGORIES, formData.get('category'), 'AIRDROP'),
+    networks: csv(str(formData, 'networks')),
+    rewardType: pick(REWARDS, formData.get('rewardType'), 'POTENTIAL'),
+    rewardNote: str(formData, 'rewardNote') || null,
+    costType: pick(COSTS, formData.get('costType'), 'FREE'),
+    difficulty: pick(DIFFICULTIES, formData.get('difficulty'), 'EASY'),
+    status: pick(STATUSES, formData.get('status'), 'ACTIVE'),
+    shortDesc,
+    description,
+    backers: csv(str(formData, 'backers')),
+    websiteUrl: str(formData, 'websiteUrl') || null,
+    telegramUrl: str(formData, 'telegramUrl') || null,
+    xUrl: str(formData, 'xUrl') || null,
+    referralUrl: str(formData, 'referralUrl') || null,
+    isHot: bool(formData, 'isHot'),
+    isFeatured: bool(formData, 'isFeatured'),
+    published: bool(formData, 'published'),
+  };
+
+  const steps = parseSteps(str(formData, 'steps'));
+
+  if (id) {
+    await prisma.project.update({
+      where: { id },
+      data: { ...data, steps: { deleteMany: {}, create: steps } },
+    });
+  } else {
+    await prisma.project.create({ data: { ...data, steps: { create: steps } } });
+  }
+
+  revalidatePath('/', 'layout');
+  redirect('/admin');
+}
+
+export async function deleteProject(formData: FormData) {
+  await requireAdmin();
+  const id = str(formData, 'id');
+  if (id) await prisma.project.delete({ where: { id } });
+  revalidatePath('/', 'layout');
+  redirect('/admin');
+}
+
+export async function saveNews(formData: FormData) {
+  await requireAdmin();
+  const id = str(formData, 'id');
+  const title = str(formData, 'title');
+  const excerpt = str(formData, 'excerpt');
+  const content = str(formData, 'content');
+
+  if (!title || !excerpt || !content) {
+    redirect(id ? `/admin/news/${id}?error=1` : '/admin/news/new?error=1');
+  }
+
+  const slug = await uniqueNewsSlug(str(formData, 'slug') || title, id || undefined);
+  const data = {
+    title,
+    slug,
+    excerpt,
+    content,
+    coverUrl: str(formData, 'coverUrl') || null,
+    published: bool(formData, 'published'),
+  };
+
+  if (id) {
+    await prisma.newsArticle.update({ where: { id }, data });
+  } else {
+    await prisma.newsArticle.create({ data: { ...data, publishedAt: new Date() } });
+  }
+
+  revalidatePath('/', 'layout');
+  redirect('/admin');
+}
+
+export async function deleteNews(formData: FormData) {
+  await requireAdmin();
+  const id = str(formData, 'id');
+  if (id) await prisma.newsArticle.delete({ where: { id } });
+  revalidatePath('/', 'layout');
+  redirect('/admin');
+}
