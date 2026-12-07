@@ -1,18 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { cache } from 'react';
 import { notFound } from 'next/navigation';
-import { prisma } from '@/lib/prisma';
 import { formatDate } from '@/lib/format';
 import { Disclaimer } from '@/components/Disclaimer';
 import { absoluteUrl } from '@/lib/seo';
 import { renderMarkdown } from '@/lib/markdown';
+import { getNewsBySlug } from '@/lib/cache';
 
 export const dynamic = 'force-dynamic';
-
-const getArticle = cache(async (slug: string) =>
-  prisma.newsArticle.findUnique({ where: { slug } })
-);
 
 export async function generateMetadata({
   params,
@@ -20,7 +15,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const article = await getArticle(slug);
+  const article = await getNewsBySlug(slug);
   if (!article || !article.published) return { title: 'Berita tidak ditemukan' };
 
   return {
@@ -32,8 +27,8 @@ export async function generateMetadata({
       title: article.title,
       description: article.excerpt,
       url: absoluteUrl(`/berita/${article.slug}`),
-      publishedTime: article.publishedAt.toISOString(),
-      modifiedTime: article.updatedAt.toISOString(),
+      publishedTime: new Date(article.publishedAt).toISOString(),
+      modifiedTime: new Date(article.updatedAt).toISOString(),
     },
     twitter: {
       card: 'summary_large_image',
@@ -49,7 +44,7 @@ export default async function NewsDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const article = await getArticle(slug);
+  const article = await getNewsBySlug(slug);
 
   if (!article || !article.published) notFound();
 
@@ -58,8 +53,8 @@ export default async function NewsDetailPage({
     '@type': 'NewsArticle',
     headline: article.title,
     description: article.excerpt,
-    datePublished: article.publishedAt.toISOString(),
-    dateModified: article.updatedAt.toISOString(),
+    datePublished: new Date(article.publishedAt).toISOString(),
+    dateModified: new Date(article.updatedAt).toISOString(),
     mainEntityOfPage: absoluteUrl(`/berita/${article.slug}`),
     author: { '@type': 'Organization', name: 'Fakultas Crypto' },
     publisher: { '@type': 'Organization', name: 'Fakultas Crypto' },

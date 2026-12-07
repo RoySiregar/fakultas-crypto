@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { cache } from 'react';
 import { notFound } from 'next/navigation';
-import { prisma } from '@/lib/prisma';
+import { getProjectBySlug } from '@/lib/cache';
 import { Checklist } from '@/components/Checklist';
 import { Disclaimer } from '@/components/Disclaimer';
 import { absoluteUrl, siteBase } from '@/lib/seo';
@@ -19,20 +18,13 @@ import {
 
 export const dynamic = 'force-dynamic';
 
-const getProject = cache(async (slug: string) =>
-  prisma.project.findUnique({
-    where: { slug },
-    include: { steps: { orderBy: { order: 'asc' } } },
-  })
-);
-
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const project = await getProject(slug);
+  const project = await getProjectBySlug(slug);
   if (!project || !project.published) return { title: 'Garapan tidak ditemukan' };
 
   return {
@@ -59,7 +51,7 @@ export default async function ProjectPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = await getProject(slug);
+  const project = await getProjectBySlug(slug);
 
   if (!project || !project.published) notFound();
 

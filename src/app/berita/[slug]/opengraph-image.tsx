@@ -1,4 +1,4 @@
-import { prisma } from '@/lib/prisma';
+import { getNewsOgData } from '@/lib/cache';
 import { ogContentType, ogSize, renderOg } from '@/lib/og';
 
 export const dynamic = 'force-dynamic';
@@ -13,10 +13,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const badge = 'BERITA';
 
   try {
-    const article = await prisma.newsArticle.findUnique({
-      where: { slug },
-      select: { title: true, excerpt: true },
-    });
+    const article = await getNewsOgData(slug);
     if (article) {
       title = article.title;
       subtitle = article.excerpt;

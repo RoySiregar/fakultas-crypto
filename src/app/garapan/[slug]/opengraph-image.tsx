@@ -1,4 +1,4 @@
-import { prisma } from '@/lib/prisma';
+import { getProjectOgData } from '@/lib/cache';
 import { ogContentType, ogSize, renderOg } from '@/lib/og';
 
 export const dynamic = 'force-dynamic';
@@ -13,10 +13,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   let badge = 'GARAPAN';
 
   try {
-    const project = await prisma.project.findUnique({
-      where: { slug },
-      select: { name: true, shortDesc: true, category: true, networks: true },
-    });
+    const project = await getProjectOgData(slug);
     if (project) {
       title = project.name;
       subtitle = project.shortDesc;

@@ -1,5 +1,4 @@
-import type { Prisma } from '@prisma/client';
-import { prisma } from '@/lib/prisma';
+import { getHomeProjects } from '@/lib/cache';
 import { CategoryTabs } from '@/components/CategoryTabs';
 import { ProjectCard } from '@/components/ProjectCard';
 import { PriceTicker } from '@/components/PriceTicker';
@@ -14,28 +13,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
   const tab = sp.tab ?? 'hot';
   const q = (sp.q ?? '').trim();
 
-  const where: Prisma.ProjectWhereInput = { published: true };
-  if (tab === 'ended') where.status = 'ENDED';
-  else where.status = { not: 'ENDED' };
-  if (tab === 'hot') where.isHot = true;
-  if (tab === 'retro') where.category = 'RETRO_TESTNET';
-  if (tab === 'game') where.category = 'GAME';
-  if (q) {
-    where.OR = [
-      { name: { contains: q, mode: 'insensitive' } },
-      { shortDesc: { contains: q, mode: 'insensitive' } },
-      { description: { contains: q, mode: 'insensitive' } },
-    ];
-  }
-
-  const projects = await prisma.project.findMany({
-    where,
-    orderBy:
-      tab === 'hot'
-        ? [{ isFeatured: 'desc' }, { createdAt: 'desc' }]
-        : [{ createdAt: 'desc' }],
-    take: 60,
-  });
+  const projects = await getHomeProjects(tab, q);
 
   return (
     <div className="space-y-6">

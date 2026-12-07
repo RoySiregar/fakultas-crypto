@@ -131,6 +131,13 @@ npm run dev:lan           # http://<IP-LAN>:3300
 - **JSON-LD**: `NewsArticle` (berita) dan `WebPage` + `BreadcrumbList` (garapan).
 - Set `NEXT_PUBLIC_SITE_URL` ke domain live — dipakai untuk `metadataBase`, canonical, OG URL, dan sitemap.
 
+## Performance & Health
+
+- Query DB publik di-cache (`unstable_cache`) dengan tag `projects` / `news` (60–300 detik).
+- Admin save/delete memanggil `revalidateTag` → data publik langsung segar tanpa restart.
+- Pencarian `?q=` sengaja bypass cache agar hasil selalu fresh.
+- **Health check**: `GET /api/health` → `{ status, db, latencyMs, timestamp }` (200/503, `Cache-Control: no-store`).
+
 ## Deploy (Vercel + Neon)
 
 1. Import repo ke Vercel.

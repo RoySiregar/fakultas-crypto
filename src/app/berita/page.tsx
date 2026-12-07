@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { prisma } from '@/lib/prisma';
+import { getNewsList } from '@/lib/cache';
 import { formatDate } from '@/lib/format';
 import { Disclaimer } from '@/components/Disclaimer';
 import { siteBase } from '@/lib/seo';
@@ -25,11 +25,7 @@ export const metadata: Metadata = {
 };
 
 export default async function NewsListPage() {
-  const news = await prisma.newsArticle.findMany({
-    where: { published: true },
-    orderBy: { publishedAt: 'desc' },
-    take: 30,
-  });
+  const news = await getNewsList();
 
   return (
     <div className="space-y-6">

@@ -1,7 +1,7 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import { headers } from 'next/headers';
 import { prisma } from '@/lib/prisma';
 import {
@@ -12,6 +12,7 @@ import {
 } from '@/lib/auth';
 import { uniqueNewsSlug, uniqueProjectSlug } from '@/lib/slug';
 import { checkRateLimit, resetRateLimit } from '@/lib/rate-limit';
+import { CACHE_TAGS } from '@/lib/cache-tags';
 
 const CATEGORIES = ['AIRDROP', 'RETRO_TESTNET', 'GAME'] as const;
 const REWARDS = ['CONFIRMED', 'POTENTIAL', 'ESTIMATED'] as const;
@@ -163,6 +164,7 @@ export async function saveProject(formData: FormData) {
     await prisma.project.create({ data: { ...data, steps: { create: steps } } });
   }
 
+  updateTag(CACHE_TAGS.projects);
   revalidatePath('/', 'layout');
   redirect('/admin');
 }
@@ -171,6 +173,7 @@ export async function deleteProject(formData: FormData) {
   await requireAdmin();
   const id = str(formData, 'id');
   if (id) await prisma.project.delete({ where: { id } });
+  updateTag(CACHE_TAGS.projects);
   revalidatePath('/', 'layout');
   redirect('/admin');
 }
@@ -202,6 +205,7 @@ export async function saveNews(formData: FormData) {
     await prisma.newsArticle.create({ data: { ...data, publishedAt: new Date() } });
   }
 
+  updateTag(CACHE_TAGS.news);
   revalidatePath('/', 'layout');
   redirect('/admin');
 }
@@ -210,6 +214,7 @@ export async function deleteNews(formData: FormData) {
   await requireAdmin();
   const id = str(formData, 'id');
   if (id) await prisma.newsArticle.delete({ where: { id } });
+  updateTag(CACHE_TAGS.news);
   revalidatePath('/', 'layout');
   redirect('/admin');
 }
