@@ -138,6 +138,14 @@ npm run dev:lan           # http://<IP-LAN>:3300
 - Pencarian `?q=` sengaja bypass cache agar hasil selalu fresh.
 - **Health check**: `GET /api/health` → `{ status, db, latencyMs, timestamp }` (200/503, `Cache-Control: no-store`).
 
+## Footer, Legal & Donasi
+
+- Footer: **Tentang + peringatan keamanan**, **donasi** (EVM/SOL/BTC + tombol salin), **komunitas**, **legal**, **copyright**.
+- Halaman: `/keamanan`, `/terms`, `/privacy`, `/contact` (Get Listed / Contact Us).
+- Isi env komunitas/kontak (opsional; link disembunyikan bila kosong):
+  `NEXT_PUBLIC_TELEGRAM_CHANNEL`, `NEXT_PUBLIC_TELEGRAM_GROUP`, `NEXT_PUBLIC_X`, `NEXT_PUBLIC_DISCORD`, `NEXT_PUBLIC_CONTACT_EMAIL`.
+- Catatan: halaman legal adalah **template** — perlu review penasihat hukum sebelum dipublikasikan.
+
 ## Deploy (Vercel + Neon)
 
 1. Import repo ke Vercel.
