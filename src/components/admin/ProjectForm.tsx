@@ -1,5 +1,8 @@
 import Link from 'next/link';
 import { saveProject } from '@/app/admin/actions';
+import { LogoUpload } from '@/components/admin/LogoUpload';
+import { MarkdownEditor } from '@/components/admin/MarkdownEditor';
+import { StepsEditor } from '@/components/admin/StepsEditor';
 import type { Project, Step } from '@prisma/client';
 
 type Props = { project?: (Project & { steps: Step[] }) | null; error?: boolean };
@@ -35,15 +38,6 @@ const STATUS_OPTIONS = [
   ['ENDED', 'Ended'],
 ] as const;
 
-function stepsToText(steps?: Step[]): string {
-  if (!steps || steps.length === 0) return '';
-  return steps
-    .slice()
-    .sort((a, b) => a.order - b.order)
-    .map((s) => [s.title, s.description ?? '', s.link ?? ''].join(' | '))
-    .join('\n');
-}
-
 export function ProjectForm({ project, error }: Props) {
   const p = project;
   return (
@@ -64,10 +58,7 @@ export function ProjectForm({ project, error }: Props) {
         </label>
       </div>
 
-      <label className="block">
-        <span className={label}>Logo URL</span>
-        <input name="logoUrl" defaultValue={p?.logoUrl ?? ''} className={input} placeholder="https://..." />
-      </label>
+      <LogoUpload defaultValue={p?.logoUrl} />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <label>
@@ -134,10 +125,13 @@ export function ProjectForm({ project, error }: Props) {
         <span className={label}>Deskripsi singkat</span>
         <textarea name="shortDesc" defaultValue={p?.shortDesc ?? ''} className={input} rows={2} required />
       </label>
-      <label className="block">
-        <span className={label}>Deskripsi lengkap</span>
-        <textarea name="description" defaultValue={p?.description ?? ''} className={input} rows={6} required />
-      </label>
+      <MarkdownEditor
+        name="description"
+        label="Deskripsi lengkap"
+        defaultValue={p?.description ?? ''}
+        rows={10}
+        placeholder="Tulis deskripsi. Dukung **bold**, ## heading, - list, [link](https://...)."
+      />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <label>
@@ -158,16 +152,7 @@ export function ProjectForm({ project, error }: Props) {
         </label>
       </div>
 
-      <label className="block">
-        <span className={label}>Langkah (satu baris: Judul | Deskripsi | Link)</span>
-        <textarea
-          name="steps"
-          defaultValue={stepsToText(p?.steps)}
-          className={`${input} font-mono text-xs`}
-          rows={6}
-          placeholder={'Ambil faucet | Klik faucet resmi | https://...\nSwap | Lakukan swap harian |'}
-        />
-      </label>
+      <StepsEditor initialSteps={p?.steps ?? []} />
 
       <div className="flex flex-wrap items-center gap-5 text-sm">
         <label className="inline-flex items-center gap-2">

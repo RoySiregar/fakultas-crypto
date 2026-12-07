@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { saveNews } from '@/app/admin/actions';
+import { LogoUpload } from '@/components/admin/LogoUpload';
+import { MarkdownEditor } from '@/components/admin/MarkdownEditor';
 import type { NewsArticle } from '@prisma/client';
 
 type Props = { article?: NewsArticle | null; error?: boolean };
@@ -26,20 +28,27 @@ export function NewsForm({ article, error }: Props) {
         </label>
       </div>
 
-      <label className="block">
-        <span className={label}>Cover URL</span>
-        <input name="coverUrl" defaultValue={a?.coverUrl ?? ''} className={input} placeholder="https://..." />
-      </label>
+      <LogoUpload
+        name="coverUrl"
+        label="Cover"
+        defaultValue={a?.coverUrl}
+        maxSize={640}
+        previewClassName="h-20 w-32"
+        hint="PNG/JPG/WebP, maks 5 MB. Di-resize ke 640px (tanpa storage eksternal)."
+      />
 
       <label className="block">
         <span className={label}>Excerpt</span>
         <textarea name="excerpt" defaultValue={a?.excerpt ?? ''} className={input} rows={2} required />
       </label>
 
-      <label className="block">
-        <span className={label}>Konten</span>
-        <textarea name="content" defaultValue={a?.content ?? ''} className={input} rows={12} required />
-      </label>
+      <MarkdownEditor
+        name="content"
+        label="Konten"
+        defaultValue={a?.content ?? ''}
+        rows={14}
+        placeholder="Tulis konten. Dukung **bold**, ## heading, - list, [link](https://...)."
+      />
 
       <label className="inline-flex items-center gap-2 text-sm">
         <input type="checkbox" name="published" defaultChecked={a?.published ?? true} className="accent-violet-500" /> Published

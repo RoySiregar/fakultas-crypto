@@ -108,7 +108,10 @@ npm run dev:lan           # http://<IP-LAN>:3300
 
 - URL login: **`/admin/login`** · dashboard: **`/admin`**
 - Autentikasi: password dari `ADMIN_PASSWORD` → **signed httpOnly cookie** (HMAC, `AUTH_SECRET`). Tanpa dependency tambahan.
-- **CRUD Project** (termasuk steps; satu baris = `Judul | Deskripsi | Link`), **CRUD News**, ubah **status / publish**.
+- **CRUD Project** + **CRUD News**, ubah **status / publish**.
+- **Steps bisa di-reorder** (naik/turun, tambah/hapus) tanpa format baris manual.
+- **Upload logo/cover** (resize otomatis di browser → data URL, tanpa storage eksternal) atau tempel URL.
+- **Editor Markdown + preview** untuk deskripsi project & konten berita.
 - Semua route `/admin/*` dilindungi (redirect ke login bila belum masuk).
 - Set `AUTH_SECRET` (string acak panjang) & `ADMIN_PASSWORD` (kuat) di `.env`.
 

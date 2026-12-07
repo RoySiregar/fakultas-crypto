@@ -38,10 +38,44 @@ function pick<T extends readonly string[]>(
   const v = typeof value === 'string' ? value : '';
   return (list as readonly string[]).includes(v) ? (v as T[number]) : fallback;
 }
+function sanitizeImageUrl(value: string): string | null {
+  const v = value.trim();
+  if (!v) return null;
+  if (/^https?:\/\//i.test(v)) return v.slice(0, 2048);
+  if (/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(v) && v.length <= 700_000) return v;
+  return null;
+}
+
 function parseSteps(value: string) {
+  const text = value.trim();
+  if (!text) return [];
+
+  let parsed: unknown = null;
+  if (text.startsWith('[')) {
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      parsed = null;
+    }
+  }
+
+  if (Array.isArray(parsed)) {
+    const rows: { title: string; description: string | null; link: string | null }[] = [];
+    for (const item of parsed) {
+      const row = (item ?? {}) as Record<string, unknown>;
+      const title = typeof row.title === 'string' ? row.title.trim() : '';
+      if (!title) continue;
+      const description = typeof row.description === 'string' ? row.description.trim() : '';
+      const link = typeof row.link === 'string' ? row.link.trim() : '';
+      rows.push({ title, description: description || null, link: link || null });
+    }
+    return rows.map((row, index) => ({ order: index + 1, ...row }));
+  }
+
+  // Fallback format lama: "Judul | Deskripsi | Link" per baris.
   return value
     .split('\n')
-    .map((l) => l.trim())
+    .map((line) => line.trim())
     .filter(Boolean)
     .map((line, i) => {
       const [title, description, link] = line.split('|').map((s) => (s ?? '').trim());
@@ -86,8 +120,8 @@ export async function saveProject(formData: FormData) {
   await requireAdmin();
   const id = str(formData, 'id');
   const name = str(formData, 'name');
-  const shortDesc = str(formData, 'shortDesc');
-  const description = str(formData, 'description');
+  const shortDesc = str(formData, 'shortDesc').slice(0, 500);
+  const description = str(formData, 'description').slice(0, 30_000);
 
   if (!name || !shortDesc || !description) {
     redirect(id ? `/admin/projects/${id}?error=1` : '/admin/projects/new?error=1');
@@ -98,7 +132,7 @@ export async function saveProject(formData: FormData) {
   const data = {
     name,
     slug,
-    logoUrl: str(formData, 'logoUrl') || null,
+    logoUrl: sanitizeImageUrl(str(formData, 'logoUrl')),
     category: pick(CATEGORIES, formData.get('category'), 'AIRDROP'),
     networks: csv(str(formData, 'networks')),
     rewardType: pick(REWARDS, formData.get('rewardType'), 'POTENTIAL'),
@@ -145,8 +179,8 @@ export async function saveNews(formData: FormData) {
   await requireAdmin();
   const id = str(formData, 'id');
   const title = str(formData, 'title');
-  const excerpt = str(formData, 'excerpt');
-  const content = str(formData, 'content');
+  const excerpt = str(formData, 'excerpt').slice(0, 1000);
+  const content = str(formData, 'content').slice(0, 50_000);
 
   if (!title || !excerpt || !content) {
     redirect(id ? `/admin/news/${id}?error=1` : '/admin/news/new?error=1');
@@ -158,7 +192,7 @@ export async function saveNews(formData: FormData) {
     slug,
     excerpt,
     content,
-    coverUrl: str(formData, 'coverUrl') || null,
+    coverUrl: sanitizeImageUrl(str(formData, 'coverUrl')),
     published: bool(formData, 'published'),
   };
 

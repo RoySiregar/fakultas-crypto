@@ -6,6 +6,7 @@ import { prisma } from '@/lib/prisma';
 import { formatDate } from '@/lib/format';
 import { Disclaimer } from '@/components/Disclaimer';
 import { absoluteUrl } from '@/lib/seo';
+import { renderMarkdown } from '@/lib/markdown';
 
 export const dynamic = 'force-dynamic';
 
@@ -93,7 +94,10 @@ export default async function NewsDetailPage({
       )}
 
       <div className="rounded-2xl border border-zinc-800 bg-zinc-950/60 p-6">
-        <p className="whitespace-pre-line text-sm text-zinc-300 leading-relaxed">{article.content}</p>
+        <div
+          className="rich-text"
+          dangerouslySetInnerHTML={{ __html: renderMarkdown(article.content) }}
+        />
       </div>
 
       <Disclaimer />

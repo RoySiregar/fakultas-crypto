@@ -27,3 +27,87 @@ body {
   background: rgba(139, 92, 246, 0.3);
   color: #fff;
 }
+
+/* Markdown / rich text */
+.rich-text {
+  color: #d4d4d8;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.rich-text p {
+  margin: 0 0 0.75rem;
+}
+.rich-text p:last-child {
+  margin-bottom: 0;
+}
+.rich-text h2,
+.rich-text h3,
+.rich-text h4 {
+  color: #fff;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 1.25rem 0 0.5rem;
+}
+.rich-text h2 {
+  font-size: 1.25rem;
+}
+.rich-text h3 {
+  font-size: 1.125rem;
+}
+.rich-text h4 {
+  font-size: 1rem;
+}
+.rich-text ul,
+.rich-text ol {
+  margin: 0.5rem 0 0.75rem;
+  padding-left: 1.25rem;
+}
+.rich-text ul {
+  list-style: disc;
+}
+.rich-text ol {
+  list-style: decimal;
+}
+.rich-text li {
+  margin: 0.25rem 0;
+}
+.rich-text a {
+  color: #c4b5fd;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.rich-text strong {
+  color: #fff;
+  font-weight: 600;
+}
+.rich-text em {
+  font-style: italic;
+}
+.rich-text code {
+  background: #18181b;
+  border: 1px solid #27272a;
+  border-radius: 0.25rem;
+  padding: 0.1rem 0.3rem;
+  font-size: 0.8em;
+  font-family: var(--font-mono);
+}
+.rich-text pre {
+  background: #09090b;
+  border: 1px solid #27272a;
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+  overflow-x: auto;
+  margin: 0.5rem 0 0.75rem;
+}
+.rich-text pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.rich-text blockquote {
+  border-left: 3px solid #8b5cf6;
+  padding-left: 0.75rem;
+  color: #a1a1aa;
+  margin: 0.5rem 0 0.75rem;
+}

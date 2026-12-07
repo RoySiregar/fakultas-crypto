@@ -6,6 +6,7 @@ import { prisma } from '@/lib/prisma';
 import { Checklist } from '@/components/Checklist';
 import { Disclaimer } from '@/components/Disclaimer';
 import { absoluteUrl, siteBase } from '@/lib/seo';
+import { renderMarkdown } from '@/lib/markdown';
 import {
   CATEGORY_LABEL,
   CATEGORY_PILL,
@@ -171,7 +172,10 @@ export default async function ProjectPage({
 
       <section className="rounded-2xl border border-zinc-800 bg-zinc-950/60 p-6 space-y-3">
         <h2 className="text-lg font-bold text-white">Deskripsi &amp; Potensi</h2>
-        <p className="text-sm text-zinc-300 whitespace-pre-line leading-relaxed">{project.description}</p>
+        <div
+          className="rich-text"
+          dangerouslySetInnerHTML={{ __html: renderMarkdown(project.description) }}
+        />
         {project.backers.length > 0 && (
           <div className="pt-2">
             <h3 className="text-xs font-mono uppercase tracking-wider text-zinc-500 mb-2">Backer / Investor</h3>
